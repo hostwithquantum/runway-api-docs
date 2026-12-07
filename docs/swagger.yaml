@@ -436,6 +436,8 @@ definitions:
     type: object
   api.Key:
     properties:
+      class:
+        $ref: '#/definitions/api.KeyClass'
       created:
         type: string
       id:
@@ -449,6 +451,19 @@ definitions:
       uuid:
         type: string
     type: object
+  api.KeyClass:
+    enum:
+    - pq
+    - classical
+    - weak
+    type: string
+    x-enum-comments:
+      ClassClassical: fine today, not quantum safe
+      ClassPQ: post-quantum (pure or composite ML-DSA)
+    x-enum-varnames:
+    - ClassPQ
+    - ClassClassical
+    - ClassWeak
   api.KeyCreateRequest:
     properties:
       id:

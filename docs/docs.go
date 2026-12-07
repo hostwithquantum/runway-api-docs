@@ -4334,6 +4334,9 @@ const docTemplate = `{
         "api.Key": {
             "type": "object",
             "properties": {
+                "class": {
+                    "$ref": "#/definitions/api.KeyClass"
+                },
                 "created": {
                     "type": "string"
                 },
@@ -4353,6 +4356,23 @@ const docTemplate = `{
                     "type": "string"
                 }
             }
+        },
+        "api.KeyClass": {
+            "type": "string",
+            "enum": [
+                "pq",
+                "classical",
+                "weak"
+            ],
+            "x-enum-comments": {
+                "ClassClassical": "fine today, not quantum safe",
+                "ClassPQ": "post-quantum (pure or composite ML-DSA)"
+            },
+            "x-enum-varnames": [
+                "ClassPQ",
+                "ClassClassical",
+                "ClassWeak"
+            ]
         },
         "api.KeyCreateRequest": {
             "type": "object",
