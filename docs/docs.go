@@ -1954,6 +1954,17 @@ const docTemplate = `{
                     "auth"
                 ],
                 "summary": "Authenticate user",
+                "parameters": [
+                    {
+                        "description": "Username and password",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.AuthLoginRequest"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successfully authenticated",
@@ -1967,8 +1978,66 @@ const docTemplate = `{
                             "$ref": "#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse"
                         }
                     },
+                    "403": {
+                        "description": "Login failed, or 2FA is enabled and the client does not support it",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse"
+                        }
+                    },
                     "500": {
                         "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/v3/auth/login/2fa": {
+            "post": {
+                "description": "Takes the token of a login that returned second_factor_required, and a TOTP or recovery code",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Complete a login with 2FA",
+                "parameters": [
+                    {
+                        "description": "Token and code",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.AuthLoginSecondFactorRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Logged in",
+                        "schema": {
+                            "$ref": "#/definitions/api.AuthLoginResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong code",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "User is already logged in",
                         "schema": {
                             "$ref": "#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse"
                         }
@@ -2044,6 +2113,12 @@ const docTemplate = `{
                         "description": "Logged in",
                         "schema": {
                             "$ref": "#/definitions/api.AuthLoginResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "2FA is enabled and the client does not support it",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse"
                         }
                     },
                     "409": {
@@ -4139,6 +4214,9 @@ const docTemplate = `{
                 "exchange_code": {
                     "type": "string"
                 },
+                "second_factor_supported": {
+                    "type": "boolean"
+                },
                 "token": {
                     "type": "string"
                 }
@@ -4172,12 +4250,48 @@ const docTemplate = `{
                 }
             }
         },
+        "api.AuthLoginRequest": {
+            "type": "object",
+            "required": [
+                "password",
+                "username"
+            ],
+            "properties": {
+                "password": {
+                    "type": "string"
+                },
+                "second_factor_supported": {
+                    "type": "boolean"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
         "api.AuthLoginResponse": {
             "type": "object",
             "required": [
                 "token"
             ],
             "properties": {
+                "second_factor_required": {
+                    "type": "boolean"
+                },
+                "token": {
+                    "type": "string"
+                }
+            }
+        },
+        "api.AuthLoginSecondFactorRequest": {
+            "type": "object",
+            "required": [
+                "code",
+                "token"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
                 "token": {
                     "type": "string"
                 }

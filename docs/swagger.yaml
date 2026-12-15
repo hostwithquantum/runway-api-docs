@@ -307,6 +307,8 @@ definitions:
     properties:
       exchange_code:
         type: string
+      second_factor_supported:
+        type: boolean
       token:
         type: string
     required:
@@ -331,11 +333,35 @@ definitions:
           type: string
         type: array
     type: object
+  api.AuthLoginRequest:
+    properties:
+      password:
+        type: string
+      second_factor_supported:
+        type: boolean
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
   api.AuthLoginResponse:
     properties:
+      second_factor_required:
+        type: boolean
       token:
         type: string
     required:
+    - token
+    type: object
+  api.AuthLoginSecondFactorRequest:
+    properties:
+      code:
+        type: string
+      token:
+        type: string
+    required:
+    - code
     - token
     type: object
   api.AuthLogoutRequest:
@@ -2290,6 +2316,13 @@ paths:
       consumes:
       - application/json
       description: Authenticates a user and returns session information for Runway
+      parameters:
+      - description: Username and password
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/api.AuthLoginRequest'
       produces:
       - application/json
       responses:
@@ -2301,11 +2334,51 @@ paths:
           description: Invalid credentials
           schema:
             $ref: '#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse'
+        "403":
+          description: Login failed, or 2FA is enabled and the client does not support
+            it
+          schema:
+            $ref: '#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse'
         "500":
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse'
       summary: Authenticate user
+      tags:
+      - auth
+  /v3/auth/login/2fa:
+    post:
+      consumes:
+      - application/json
+      description: Takes the token of a login that returned second_factor_required,
+        and a TOTP or recovery code
+      parameters:
+      - description: Token and code
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/api.AuthLoginSecondFactorRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Logged in
+          schema:
+            $ref: '#/definitions/api.AuthLoginResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse'
+        "403":
+          description: Wrong code
+          schema:
+            $ref: '#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse'
+        "409":
+          description: User is already logged in
+          schema:
+            $ref: '#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse'
+      summary: Complete a login with 2FA
       tags:
       - auth
   /v3/auth/login/oidc:
@@ -2354,6 +2427,10 @@ paths:
           description: Logged in
           schema:
             $ref: '#/definitions/api.AuthLoginResponse'
+        "403":
+          description: 2FA is enabled and the client does not support it
+          schema:
+            $ref: '#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse'
         "409":
           description: User is already logged in
           schema:
