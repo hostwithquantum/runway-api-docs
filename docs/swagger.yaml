@@ -284,6 +284,13 @@ definitions:
       value:
         type: string
     type: object
+  api.AppTokenResponse:
+    properties:
+      expires:
+        type: string
+      token:
+        type: string
+    type: object
   api.AppsPodsResponse:
     properties:
       count:
@@ -1075,6 +1082,23 @@ info:
   title: Runway Controller API
   version: "1.0"
 paths:
+  /.well-known/jwks.json:
+    get:
+      description: Returns the JWK Set (RFC 7517) to verify app tokens with.
+      produces:
+      - application/jwk-set+json
+      responses:
+        "200":
+          description: JWK Set
+          schema:
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse'
+      summary: Public keys for app tokens
+      tags:
+      - tokens
   /v3/api-keys:
     get:
       description: Returns all API keys issued on Runway for the authenticated user
@@ -2280,6 +2304,40 @@ paths:
       summary: Get Runway app status
       tags:
       - apps
+  /v3/apps/{app}/token:
+    post:
+      description: Derives a short-lived token (JWT) for the app from the API key
+        in the request.
+      parameters:
+      - description: App name
+        in: path
+        name: app
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Successfully derived a token
+          schema:
+            $ref: '#/definitions/api.AppTokenResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_hostwithquantum_runway-controller-next_internal_app.StatusErrResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create an app token
+      tags:
+      - tokens
   /v3/apps/{app}/volumes:
     get:
       consumes:
